@@ -129,7 +129,9 @@ influxdb:
     - DOCKER_INFLUXDB_INIT_MODE=setup
     - DOCKER_INFLUXDB_INIT_ORG=myorg
     - DOCKER_INFLUXDB_INIT_BUCKET=energy
-    - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=xoBOKxZstVQ41pm9eVa3UeutaEx1whmjtMed8UCVnW75z84436xXtt_FscGYnvxPZUbnEDa11mrxf575jLi6nw==
+    - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USER}
+    - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD}
+    - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_TOKEN}
 ```
 
 **Grafana:**
@@ -141,9 +143,11 @@ grafana:
   ports:
     - "3000:3000"
   environment:
-    GF_SECURITY_ADMIN_USER: admin
-    GF_SECURITY_ADMIN_PASSWORD: admin
+    GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+    GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
 ```
+
+Credentials are never hard-coded: Docker Compose reads them from a local `.env` file (ignored by Git), created from the `.env.example` template. The InfluxDB consumer loads the same file with `python-dotenv`.
 
 ---
 
@@ -153,7 +157,7 @@ grafana:
 InfluxDB is configured with:
 - **Organization:** `myorg`
 - **Bucket:** `energy`
-- **Access token:** `xoBOKxZstVQ41pm9eVa3UeutaEx1whmjtMed8UCVnW75z84436xXtt_FscGYnvxPZUbnEDa11mrxf575jLi6nw==`
+- **Access token:** read from the `INFLUXDB_TOKEN` environment variable (see `.env.example`)
 
 #### **Data Schema**
 ```
@@ -199,6 +203,12 @@ RABBITMQ_CONFIG = {
 
 ## How to Run
 
+0. **Set the credentials:**
+   ```bash
+   cp .env.example .env
+   # edit .env and set your own passwords and token
+   ```
+
 1. **Start the infrastructure:**
    ```bash
    docker-compose up -d
@@ -222,7 +232,7 @@ RABBITMQ_CONFIG = {
 
 5. **Open Grafana:**
    - URL: http://localhost:3000
-   - Credentials: admin / admin
+   - Credentials: the `GRAFANA_USER` / `GRAFANA_PASSWORD` set in `.env`
    - Data source: InfluxDB (http://influxdb:8086)
 
    **Flux query to visualize all sensors:**

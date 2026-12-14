@@ -1,5 +1,7 @@
 # consumer_influx.py ( prendiamo i dati da RabbitMQ e li registriamo in InfluxDB)
 import json
+import os
+from dotenv import load_dotenv # legge le credenziali dal file .env
 import pika #libreria per Rabbit
 from influxdb_client import InfluxDBClient, Point, WritePrecision
 from influxdb_client.client.write_api import SYNCHRONOUS #libreria per InfluxDB
@@ -92,9 +94,13 @@ class RabbitMQConsumer:
             connection.close()
 
 # --- Config InfluxDB --- registra le misurazioni
+load_dotenv()
+if not os.getenv("INFLUXDB_TOKEN"):
+    raise SystemExit("INFLUXDB_TOKEN mancante: copia .env.example in .env e imposta i valori")
+
 INFLUX_CONFIG = {
-    "url": "http://localhost:8086",
-    "token": "xoBOKxZstVQ41pm9eVa3UeutaEx1whmjtMed8UCVnW75z84436xXtt_FscGYnvxPZUbnEDa11mrxf575jLi6nw==",
+    "url": os.getenv("INFLUXDB_URL", "http://localhost:8086"),
+    "token": os.environ["INFLUXDB_TOKEN"],
     "org": "myorg",
     "bucket": "energy"
 }
